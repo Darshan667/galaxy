@@ -1,0 +1,19 @@
+---
+- name: Ping to the destination server
+  hosts: myserver
+  become: yes
+  tasks:
+    - name: Run ping 50 times on inventory host
+      ansible.builtin.shell: "ping -c 50 {{ ansible_host | default(inventory_hostname) }}"
+      register: ping_host
+      ignore_errors: true   # <-- allow playbook to continue even if ping fails
+
+    - name: Save ping output to file
+      ansible.builtin.copy:
+        content: |
+          Command: ping -c 50 {{ ansible_host | default(inventory_hostname) }}
+          Return code: {{ ping_host.rc }}
+          Output:
+          {{ ping_host.stdout }}
+        dest: "/home/ubuntu/ping_report_{{ ansible_hostname }}.txt"
+        mode: "0644"
